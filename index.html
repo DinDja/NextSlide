@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Apresentação: Estrutura Next.js</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #1a202c;
+        color: #e2e8f0;
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+      }
+      .presentation-container {
+        width: 90vw;
+        height: 90vh;
+        max-width: 1200px;
+        max-height: 800px;
+        border-radius: 1.5rem;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        background-color: #2d3748;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      .slide {
+        width: 100%;
+        height: 100%;
+        padding: 4rem 6rem;
+        display: none;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        transition: opacity 0.5s ease-in-out;
+        opacity: 0;
+        position: absolute;
+      }
+      .slide.active {
+        display: flex;
+        opacity: 1;
+      }
+      .slide-title {
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        color: #63b3ed;
+      }
+      .slide-subtitle {
+        font-size: 1.5rem;
+        font-weight: 400;
+        color: #a0aec0;
+        margin-bottom: 2rem;
+      }
+      .slide-content {
+        font-size: 1.25rem;
+        line-height: 1.75;
+        text-align: left;
+        max-width: 800px;
+        margin: auto;
+      }
+      .grid-visual {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 2rem;
+        width: 100%;
+        margin-top: 2rem;
+      }
+      .grid-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+        background-color: #4a5568;
+        padding: 1rem;
+        border-radius: 0.75rem;
+      }
+      .grid-item h3 {
+        font-weight: 600;
+        color: #cbd5e0;
+      }
+      .navigation-buttons {
+        position: absolute;
+        bottom: 2rem;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 1rem;
+      }
+      .nav-button {
+        background-color: #4c51bf;
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 9999px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.3s;
+      }
+      .nav-button:hover {
+        background-color: #5a67d8;
+      }
+      .nav-button:disabled {
+        background-color: #6b7280;
+        cursor: not-allowed;
+      }
+      .slide-counter {
+        position: absolute;
+        top: 2rem;
+        right: 2rem;
+        font-size: 1.25rem;
+        color: #a0aec0;
+      }
+      .slide-list li {
+        margin-bottom: 0.5rem;
+      }
+      .slide-list strong {
+        color: #63b3ed;
+      }
+      .list-container {
+        width: 100%;
+        text-align: left;
+        margin-top: 2rem;
+      }
+      .flow-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.5rem;
+        margin-top: 2rem;
+      }
+      .flow-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+      .arrow {
+        font-size: 2rem;
+        color: #e2e8f0;
+      }
+      .gemini-buttons {
+        position: absolute;
+        bottom: 6rem;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+      }
+      .gemini-button {
+        background-color: #f6ad55;
+        color: #1a202c;
+        padding: 0.75rem 1.5rem;
+        border-radius: 9999px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.3s;
+      }
+      .gemini-button:hover {
+        background-color: #dd6b20;
+      }
+      .loading-indicator {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background-color: rgba(0, 0, 0, 0.7);
+        color: white;
+        padding: 1rem 2rem;
+        border-radius: 1rem;
+        z-index: 1000;
+        display: none;
+      }
+      .modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.75);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 999;
+      }
+      .modal-content {
+        background-color: #2d3748;
+        padding: 2rem;
+        border-radius: 1rem;
+        max-width: 700px;
+        max-height: 80vh;
+        overflow-y: auto;
+        position: relative;
+      }
+      .close-button {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: #e2e8f0;
+      }
+    </style>
+  </head>
+  <body class="bg-gray-900 text-white flex items-center justify-center">
+    <div class="presentation-container">
+      <!-- Slide 1: Título -->
+      <div class="slide active" id="slide1">
+        <h1 class="slide-title">Estrutura de Projeto Next.js</h1>
+        <p class="slide-subtitle">Um Guia para Organizar nosso AcompanhaTec</p>
+      </div>
+
+      <!-- Slide 2: A Visão Geral -->
+      <div class="slide" id="slide2">
+        <h2 class="slide-title">A Visão Geral (O Esqueleto do Projeto)</h2>
+        <p class="slide-content">
+          Esta estrutura de pastas foi otimizada para o Next.js, mantendo a
+          lógica do nosso projeto em React. Ela divide o projeto em três áreas
+          principais: a **raiz**, o código-fonte (`src`) e os arquivos públicos
+          (`public`). A chave é separar o que é **página** do que é
+          **componente**.
+        </p>
+        <pre
+          class="mt-8 p-4 bg-gray-700 rounded-lg text-sm text-left w-full max-w-sm overflow-auto"
+        >
+<code>.
+├── .next/
+├── node_modules/
+├── public/
+├── src/
+├── .env
+├── next.config.mjs
+├── package.json
+└── tsconfig.json</code>
+            </pre>
+      </div>
+
+      <!-- Slide 3: O Coração do Código (src) -->
+      <div class="slide" id="slide3">
+        <h2 class="slide-title">O Coração do Código (`src`)</h2>
+        <p class="slide-content">
+          Dentro da pasta `src`, separamos o código por função:
+        </p>
+        <div class="grid-visual">
+          <div class="grid-item">
+            <img
+              src="https://placehold.co/100x100/4c51bf/e2e8f0?text=App"
+              alt="Mapa de site"
+              class="w-24 h-24"
+            />
+            <h3>`app/`</h3>
+            <p class="text-xs text-center">Rotas e páginas</p>
+          </div>
+          <div class="grid-item">
+            <img
+              src="https://placehold.co/100x100/4c51bf/e2e8f0?text=Componentes"
+              alt="Quebra-cabeça"
+              class="w-24 h-24"
+            />
+            <h3>`components/`</h3>
+            <p class="text-xs text-center">Componentes reutilizáveis</p>
+          </div>
+          <div class="grid-item">
+            <img
+              src="https://placehold.co/100x100/4c51bf/e2e8f0?text=Utils"
+              alt="Caixa de ferramentas"
+              class="w-24 h-24"
+            />
+            <h3>`utils/`</h3>
+            <p class="text-xs text-center">Funções auxiliares</p>
+          </div>
+          <div class="grid-item">
+            <img
+              src="https://placehold.co/100x100/4c51bf/e2e8f0?text=Types"
+              alt="Tipos"
+              class="w-24 h-24"
+            />
+            <h3>`types/`</h3>
+            <p class="text-xs text-center">Definições de tipos</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 4: O Roteamento de Páginas (app) -->
+      <div class="slide" id="slide4">
+        <h2 class="slide-title">O Roteamento de Páginas (`app`)</h2>
+        <p class="slide-content">
+          No Next.js, as rotas são definidas pela estrutura de pastas dentro de
+          `app`.
+        </p>
+        <div class="flow-container">
+          <div class="flow-item">
+            <span>`app/admin/home/page.tsx`</span>
+            <span class="arrow">→</span>
+            <span class="font-semibold text-lg"
+              >`seuprojeto.com/admin/home`</span
+            >
+          </div>
+          <div class="flow-item">
+            <span>`app/login/page.tsx`</span>
+            <span class="arrow">→</span>
+            <span class="font-semibold text-lg">`seuprojeto.com/login`</span>
+          </div>
+        </div>
+        <p class="mt-8 text-center text-sm text-gray-400">
+          O arquivo `page.tsx` é a página que o Next.js renderiza. O arquivo
+          `layout.tsx` cria layouts que se repetem.
+        </p>
+      </div>
+
+      <!-- Slide 5: Os Blocos de Montar (components) -->
+      <div class="slide" id="slide5">
+        <h2 class="slide-title">Os Blocos de Montar (`components`)</h2>
+        <p class="slide-content">
+          A pasta `components` é onde a mágica da reutilização acontece. Criamos
+          componentes como `Navbar` ou `LoadingSpinner` uma única vez e os
+          usamos em qualquer lugar.
+        </p>
+        <div class="mt-8">
+          <img
+            src="https://placehold.co/300x150/4a5568/cbd5e0?text=Blocos+de+Montar"
+            alt="Ilustração de blocos de montar"
+            class="w-64 h-32 mx-auto rounded-lg"
+          />
+        </div>
+        <ul class="list-container pl-8 mt-8 text-left">
+          <li class="mb-2">
+            <strong>Organização por Contexto:</strong> `admin/`,
+            `ac_avaliativo/`
+          </li>
+          <li>
+            <strong>Benefício:</strong> Código escalável, limpo e fácil de
+            manter.
+          </li>
+        </ul>
+      </div>
+
+      <!-- Slide 6: Resumo e Conclusão -->
+      <div class="slide" id="slide6">
+        <h2 class="slide-title">Benefícios da Estrutura</h2>
+        <div class="list-container">
+          <ul class="slide-list text-2xl font-semibold leading-relaxed">
+            <li>
+              <span class="text-green-400">✓</span> Organização: Separação clara
+              entre páginas e componentes.
+            </li>
+            <li>
+              <span class="text-green-400">✓</span> Reutilização: Componentes
+              podem ser usados em várias páginas.
+            </li>
+            <li>
+              <span class="text-green-400">✓</span> Performance: Next.js otimiza
+              o carregamento das páginas.
+            </li>
+            <li>
+              <span class="text-green-400">✓</span> Escalabilidade: A estrutura
+              facilita o crescimento do projeto.
+            </li>
+          </ul>
+        </div>
+        <div class="mt-8">
+          <img
+            src="https://placehold.co/150x150/4c51bf/e2e8f0?text=Crescimento"
+            alt="Ícone de crescimento"
+            class="w-24 h-24 mx-auto"
+          />
+        </div>
+      </div>
+
+      <!-- Navegação -->
+      <div class="navigation-buttons">
+        <button id="prevBtn" class="nav-button">Anterior</button>
+        <button id="nextBtn" class="nav-button">Próximo</button>
+      </div>
+
+      <!-- Botões Gemini API -->
+      <div class="gemini-buttons">
+        <button id="generateBtn" class="gemini-button">
+          ✨ Gerar Explicação
+        </button>
+        <button id="readBtn" class="gemini-button">🔊 Ler Slide</button>
+      </div>
+
+      <div class="slide-counter" id="slideCounter">1/6</div>
+    </div>
+
+    <!-- Modal para a explicação gerada -->
+    <div id="explanationModal" class="modal">
+      <div class="modal-content">
+        <span class="close-button" id="closeModal">&times;</span>
+        <h2 class="text-2xl font-bold mb-4">Explicação do Slide</h2>
+        <div id="explanationContent" class="text-base text-left"></div>
+      </div>
+    </div>
+
+    <!-- Indicador de carregamento -->
+    <div id="loadingIndicator" class="loading-indicator">Carregando...</div>
+
+    <script>
+      const slides = document.querySelectorAll(".slide");
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const generateBtn = document.getElementById("generateBtn");
+      const readBtn = document.getElementById("readBtn");
+      const slideCounter = document.getElementById("slideCounter");
+      const explanationModal = document.getElementById("explanationModal");
+      const explanationContent = document.getElementById("explanationContent");
+      const closeModalBtn = document.getElementById("closeModal");
+      const loadingIndicator = document.getElementById("loadingIndicator");
+
+      let currentSlide = 0;
+      let audioContext = null;
+
+      // Firebase Setup (required by instructions, even if not used directly for this demo)
+      const firebaseConfig = JSON.parse(
+        typeof __firebase_config !== "undefined" ? __firebase_config : "{}"
+      );
+      const apiKey = "";
+
+      // Helper function to convert base64 to ArrayBuffer
+      function base64ToArrayBuffer(base64) {
+        const binaryString = window.atob(base64);
+        const len = binaryString.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+          bytes[i] = binaryString.charCodeAt(i);
+        }
+        return bytes.buffer;
+      }
+
+      // Helper function to convert PCM audio data to WAV format
+      function pcmToWav(pcmData, sampleRate) {
+        const buffer = new ArrayBuffer(44 + pcmData.byteLength);
+        const view = new DataView(buffer);
+
+        // RIFF chunk descriptor
+        writeString(view, 0, "RIFF");
+        view.setUint32(4, 36 + pcmData.byteLength, true);
+        writeString(view, 8, "WAVE");
+
+        // fmt chunk
+        writeString(view, 12, "fmt ");
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true); // PCM format
+        view.setUint16(22, 1, true); // Mono channel
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true); // byte rate
+        view.setUint16(32, 2, true); // block align
+        view.setUint16(34, 16, true); // bits per sample
+
+        // data chunk
+        writeString(view, 36, "data");
+        view.setUint32(40, pcmData.byteLength, true);
+
+        // Copy PCM data
+        const pcmView = new Uint8Array(pcmData.buffer);
+        for (let i = 0; i < pcmData.byteLength; i++) {
+          view.setUint8(44 + i, pcmView[i]);
+        }
+
+        return new Blob([view], { type: "audio/wav" });
+      }
+
+      function writeString(view, offset, string) {
+        for (let i = 0; i < string.length; i++) {
+          view.setUint8(offset + i, string.charCodeAt(i));
+        }
+      }
+
+      async function fetchWithRetry(url, options) {
+        const MAX_RETRIES = 3;
+        const RETRY_DELAY_MS = 1000;
+        for (let i = 0; i < MAX_RETRIES; i++) {
+          try {
+            const response = await fetch(url, options);
+            if (response.status === 429) {
+              if (i < MAX_RETRIES - 1) {
+                await new Promise((resolve) =>
+                  setTimeout(resolve, RETRY_DELAY_MS * Math.pow(2, i))
+                );
+                continue;
+              }
+            }
+            return response;
+          } catch (error) {
+            if (i < MAX_RETRIES - 1) {
+              await new Promise((resolve) =>
+                setTimeout(resolve, RETRY_DELAY_MS * Math.pow(2, i))
+              );
+              continue;
+            }
+            throw error;
+          }
+        }
+      }
+
+      function showSlide(index) {
+        slides.forEach((slide, i) => {
+          slide.classList.remove("active");
+          if (i === index) {
+            slide.classList.add("active");
+          }
+        });
+        updateButtons();
+        updateCounter();
+      }
+
+      function updateButtons() {
+        prevBtn.disabled = currentSlide === 0;
+        nextBtn.disabled = currentSlide === slides.length - 1;
+      }
+
+      function updateCounter() {
+        slideCounter.textContent = `${currentSlide + 1}/${slides.length}`;
+      }
+
+      function showLoading() {
+        loadingIndicator.style.display = "block";
+      }
+
+      function hideLoading() {
+        loadingIndicator.style.display = "none";
+      }
+
+      async function getSlideText() {
+        const activeSlide = slides[currentSlide];
+        const textContent = activeSlide.textContent
+          .trim()
+          .replace(/\s\s+/g, " ");
+        return textContent;
+      }
+
+      generateBtn.addEventListener("click", async () => {
+        showLoading();
+        const slideText = await getSlideText();
+        const prompt = `Com base no seguinte texto de slide de apresentação, gere uma explicação detalhada e clara sobre o tópico para que o apresentador possa usá-la. A explicação deve ser profissional e técnica, mas fácil de entender. Texto do slide: "${slideText}"`;
+
+        try {
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+          const payload = {
+            contents: [{ parts: [{ text: prompt }] }],
+            tools: [{ google_search: {} }],
+          };
+
+          const response = await fetchWithRetry(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+
+          if (!response.ok) {
+            throw new Error(`API call failed with status: ${response.status}`);
+          }
+
+          const result = await response.json();
+          const generatedText =
+            result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+          if (generatedText) {
+            explanationContent.innerHTML = generatedText.replace(/\n/g, "<br>");
+            explanationModal.style.display = "flex";
+          } else {
+            explanationContent.innerHTML =
+              "Não foi possível gerar uma explicação no momento. Por favor, tente novamente.";
+            explanationModal.style.display = "flex";
+          }
+        } catch (error) {
+          console.error("Erro ao chamar a API Gemini:", error);
+          explanationContent.innerHTML =
+            "Ocorreu um erro ao conectar com o serviço. Por favor, verifique a sua conexão.";
+          explanationModal.style.display = "flex";
+        } finally {
+          hideLoading();
+        }
+      });
+
+      readBtn.addEventListener("click", async () => {
+        showLoading();
+        const slideText = await getSlideText();
+        const prompt = `Leia o seguinte texto em português: "${slideText}"`;
+
+        try {
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+          const payload = {
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseModalities: ["AUDIO"],
+              speechConfig: {
+                voiceConfig: {
+                  prebuiltVoiceConfig: { voiceName: "Zephyr" },
+                },
+              },
+            },
+          };
+
+          const response = await fetchWithRetry(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+
+          if (!response.ok) {
+            throw new Error(
+              `TTS API call failed with status: ${response.status}`
+            );
+          }
+
+          const result = await response.json();
+          const audioPart = result?.candidates?.[0]?.content?.parts?.[0];
+          const base64Audio = audioPart?.inlineData?.data;
+          const mimeType = audioPart?.inlineData?.mimeType;
+
+          if (base64Audio && mimeType) {
+            const sampleRate = parseInt(mimeType.match(/rate=(\d+)/)[1], 10);
+            const pcmData = base64ToArrayBuffer(base64Audio);
+            const pcm16 = new Int16Array(pcmData);
+            const wavBlob = pcmToWav(pcm16, sampleRate);
+            const audioUrl = URL.createObjectURL(wavBlob);
+
+            const audio = new Audio(audioUrl);
+            audio.play();
+          } else {
+            console.error("No audio data returned from API.");
+          }
+        } catch (error) {
+          console.error("Error with TTS API:", error);
+        } finally {
+          hideLoading();
+        }
+      });
+
+      closeModalBtn.addEventListener("click", () => {
+        explanationModal.style.display = "none";
+      });
+
+      nextBtn.addEventListener("click", () => {
+        if (currentSlide < slides.length - 1) {
+          currentSlide++;
+          showSlide(currentSlide);
+        }
+      });
+
+      prevBtn.addEventListener("click", () => {
+        if (currentSlide > 0) {
+          currentSlide--;
+          showSlide(currentSlide);
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === " ") {
+          nextBtn.click();
+        } else if (e.key === "ArrowLeft") {
+          prevBtn.click();
+        }
+      });
+
+      showSlide(currentSlide);
+    </script>
+  </body>
+</html>
